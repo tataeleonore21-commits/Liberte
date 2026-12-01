@@ -147,7 +147,7 @@ nav{background:var(--card);border-bottom:1px solid var(--ord);position:sticky;to
 .evt-mnt{font-family:'Cormorant Garamond',serif;font-size:1.4em;color:var(--or);margin-right:12px;}
 .cb{background:transparent;border:1px solid #2A2A2A;color:var(--gris);width:34px;height:34px;border-radius:4px;cursor:pointer;font-size:0.95em;transition:all .2s;}
 .cb:hover{border-color:var(--vert);color:var(--vert);}
-.cb.ok{background:#0A1A0A;border-color:var(--vert);color:var(--vert);}
+.cb.ep{border-color:var(--vert);color:var(--vert);}.cb.ok{background:#0A1A0A;border-color:var(--vert);color:var(--vert);}
 
 /* APRES 2028 */
 .liberte-banner{border:1px solid var(--or);border-radius:8px;padding:32px;text-align:center;margin-bottom:20px;background:linear-gradient(160deg,#161200,#0D0D0D);}
@@ -368,15 +368,15 @@ nav{background:var(--card);border-bottom:1px solid var(--ord);position:sticky;to
   <div class="liberte-banner">
     <div class="liberte-titre">Juin 2028 · Tu es libre 🏠</div>
     <div class="liberte-sub">
-      Toutes dettes soldées · Maison à toi · 7 250 € de revenus libres chaque mois<br>
-      Voilà ce que tu vas construire ensuite.
+      Toutes dettes soldées · Maison à toi · 7 065 € de revenus libres chaque mois<br>
+      Une dernière année de travail · Juin 2029 · La retraite bien méritée 🌴
     </div>
   </div>
 
   <div class="patrimo-grid">
     <div class="patrimo"><div class="patrimo-val" style="color:var(--vert)" id="ap-epargne">—</div><div class="patrimo-lbl">Épargne projetée juin 2028</div></div>
-    <div class="patrimo"><div class="patrimo-val" style="color:var(--or)" id="ap-libre">7 250 €</div><div class="patrimo-lbl">Revenus libres / mois</div></div>
-    <div class="patrimo"><div class="patrimo-val" style="color:var(--bleu)" id="ap-patrimoine">—</div><div class="patrimo-lbl">Patrimoine net estimé</div></div>
+    <div class="patrimo"><div class="patrimo-val" style="color:var(--or)" id="ap-libre">7 065 €</div><div class="patrimo-lbl">Revenus libres / mois</div></div>
+    <div class="patrimo"><div class="patrimo-val" style="color:var(--bleu)" id="ap-patrimoine">~450 000 €</div><div class="patrimo-lbl">Patrimoine net estimé</div></div>
     <div class="patrimo"><div class="patrimo-val" style="color:var(--or)" id="ap-jours">—</div><div class="patrimo-lbl">Jours jusqu'à la liberté</div></div>
   </div>
 
@@ -388,9 +388,9 @@ nav{background:var(--card);border-bottom:1px solid var(--ord);position:sticky;to
       <div class="pa-mnt">34 000 €</div>
     </div>
     <div class="projet-apres">
-      <div class="pa-titre">🏠 Valoriser ta maison</div>
-      <div class="pa-desc">Travaux, rénovation, mise en valeur de ton bien immobilier à Marseille.</div>
-      <div class="pa-mnt editable" id="ap-travaux-mnt" onclick="editApMnt('ap-travaux-mnt',this)">—</div>
+      <div class="pa-titre">🌴 Chez Tata Éléonore · Dar es Salaam</div>
+      <div class="pa-desc">Ta maison d'hôtes en Tanzanie. Ton coin de paradis. 5 000 €/mois dès septembre 2028.</div>
+      <div class="pa-mnt">5 000 €/mois</div>
     </div>
     <div class="projet-apres">
       <div class="pa-titre">📈 Investissement SCPI</div>
@@ -405,10 +405,11 @@ nav{background:var(--card);border-bottom:1px solid var(--ord);position:sticky;to
     <div class="card-title" style="color:#90CAF9;">Ta ligne d'arrivée</div>
     <div style="font-size:0.9em;color:var(--grisc);line-height:2.5;">
       <span style="color:var(--or)">·</span> Février 2027 — Sénégal ✈️<br>
-      <span style="color:var(--or)">·</span> Juin 2028 — Toutes dettes soldées<br>
-      <span style="color:var(--or)">·</span> Juin 2028 — Ta maison t'appartient pleinement<br>
+      <span style="color:var(--or)">·</span> Janvier 2028 — Ta maison t'appartient pleinement 🏠<br>
+      <span style="color:var(--or)">·</span> Juin 2028 — Toutes dettes soldées 🎉<br>
       <span style="color:var(--or)">·</span> Août 2028 — Croisière 🚢<br>
-      <span style="color:var(--or)">·</span> 7 250 € de revenus mensuels libres<br>
+      <span style="color:var(--or)">·</span> Juin 2029 — Retraite · Tata Éléonore s'envole 🌴<br>
+      <span style="color:var(--or)">·</span> 7 065 € de revenus mensuels libres<br>
       <span style="color:var(--or)">·</span> Une femme brillante — et cette lumière, personne ne te l'enlèvera
     </div>
   </div>
@@ -427,10 +428,10 @@ var DEFAUT = {
   apres:{travaux:20000, scpi:30000},
   dettes:[
     {id:'marseille', nom:'Trésor Public', init:15000, reste:15000, mensuel:2500, debut:'Mai 2026',       fin:'Octobre 2026',  phase:'Phase 1'},
-    {id:'jm',        nom:'Ma Sauveuse',           init:40600, reste:37700, mensuel:2900, debut:'Septembre 2026', fin:'Janvier 2028',  phase:'Parallèle'},
+    {id:'jm',        nom:'Ma Sauveuse',           init:40600, reste:37700, mensuel:2900, debut:'Septembre 2026', fin:'Septembre 2027',  phase:'Parallèle'},
     {id:'bnp',       nom:'Ma Maison',                    init:33587, reste:33587, mensuel:2000, debut:'Janvier 2027',   fin:'Janvier 2028',      phase:'Phase 2'},
     {id:'cayenne',   nom:'Trésor Public Cayenne',   init:12000, reste:12000, mensuel:2000, debut:'Janvier 2028',   fin:'Juin 2028',    phase:'Phase 2'},
-    {id:'sofinco',   nom:'Sofinco',                init:2000,  reste:2000,  mensuel:null, debut:'Mai 2027',       fin:'Mai 2027',      phase:'Phase 3'},
+    {id:'sofinco',   nom:'Sofinco',                init:2000,  reste:2000,  mensuel:null, debut:'Février 2028',   fin:'Février 2028',      phase:'Phase 3'},
     {id:'ce',        nom:"Caisse d'Épargne", init:5000,  reste:5000,  mensuel:2500, debut:'Juin 2027',      fin:'Juillet 2027',  phase:'Phase 3'}
   ]
 };
@@ -576,7 +577,23 @@ function suppDep(key,i){
     PC[d._calId]=false;
     var evts=getEch(cA,cM);
     var evt=evts.find(function(e){ return e.id===d._calId; });
-    if(evt&&!evt.projet){
+    if(evt&&evt.epargne){
+    var key2=mk(cA,cM); if(!DM[key2])DM[key2]=[];
+    if(!was){
+      if(DM[key2].findIndex(function(d){ return d._calId===id; })===-1)
+        DM[key2].push({desc:'Versement Livret A',mnt:1200,cat:'Épargne',date:'28/'+(cM+1)+'/'+cA,_calId:id});
+      D.livretA=(D.livretA||0)+1200;
+      vA=cA; vM=cM;
+      toast('✓ 1 200 € versés sur le Livret A');
+    } else {
+      var ix2=DM[key2].findIndex(function(d){ return d._calId===id; });
+      if(ix2!==-1){ DM[key2].splice(ix2,1); if(!DM[key2].length) delete DM[key2]; }
+      D.livretA=Math.max(0,(D.livretA||0)-1200);
+      toast('Versement annulé');
+    }
+    sauver(); rCal(); rEpargne(); return;
+  }
+  if(evt&&!evt.projet){
       var dt=D.dettes.find(function(x){ return x.id===evt.did; });
       if(dt) dt.reste=Math.min(dt.init||0,(dt.reste||0)+evt.montant);
     }
@@ -692,15 +709,16 @@ function rRevI(){
 function getEch(annee,mois){
   var ev=[], n=annee*12+mois;
   if(n>=2026*12+4 &&n<=2026*12+9)  ev.push({nom:'Trésor Public',montant:2500,jour:25,id:'ms'+n,did:'marseille'});
-  if(n>=2026*12+7 &&n<=2028*12+0)  ev.push({nom:'Ma Sauveuse',          montant:2900,jour:25,id:'jm'+n,did:'jm'});
+  if(n>=2026*12+7 &&n<=2027*12+8)  ev.push({nom:'Ma Sauveuse',          montant:2900,jour:25,id:'jm'+n,did:'jm'});
   if(n>=2027*12+0 &&n<=2027*12+8)  ev.push({nom:'Ma Maison',                   montant:2000,jour:1, id:'bp'+n,did:'bnp'});
   if(n>=2027*12+9 &&n<=2027*12+11) ev.push({nom:'Ma Maison',                   montant:4900,jour:1, id:'bp'+n,did:'bnp'});
   if(n===2028*12+0)                 ev.push({nom:'Ma Maison — Solde',           montant:887, jour:1, id:'bp'+n,did:'bnp'});
   if(n>=2028*12+0 &&n<=2028*12+5)  ev.push({nom:'Trésor Public Cayenne',  montant:2000,jour:10,id:'cy'+n,did:'cayenne'});
-  if(annee===2027&&mois===4)        ev.push({nom:'Sofinco — Solde', montant:2000,jour:15,id:'sf'+n,did:'sofinco'});
-  if(n>=2027*12+5 &&n<=2027*12+6)  ev.push({nom:"Caisse d'Épargne",montant:2500,jour:10,id:'ce'+n,did:'ce'});
+  if(annee===2028&&mois===1)        ev.push({nom:'Sofinco — Solde', montant:2000,jour:15,id:'sf'+n,did:'sofinco'});
+  if(n>=2028*12+2 &&n<=2028*12+3)  ev.push({nom:"Caisse d'Épargne",montant:2500,jour:10,id:'ce'+n,did:'ce'});
   if(annee===2027&&mois===1)        ev.push({nom:'Sénégal ✈',montant:4000,jour:1,id:'sn',projet:true});
   if(annee===2028&&mois===7)        ev.push({nom:'Croisière 🚢',montant:34000,jour:1,id:'cr',projet:true});
+  ev.push({nom:'Épargne Livret A 🏦',montant:1200,jour:28,id:'ep'+n,epargne:true});
   return ev;
 }
 
@@ -708,6 +726,22 @@ function togglePay(id){
   var was=!!PC[id]; PC[id]=!was;
   var evts=getEch(cA,cM);
   var evt=evts.find(function(e){ return e.id===id; });
+  if(evt&&evt.epargne){
+    var key2=mk(cA,cM); if(!DM[key2])DM[key2]=[];
+    if(!was){
+      if(DM[key2].findIndex(function(d){ return d._calId===id; })===-1)
+        DM[key2].push({desc:'Versement Livret A',mnt:1200,cat:'Épargne',date:'28/'+(cM+1)+'/'+cA,_calId:id});
+      D.livretA=(D.livretA||0)+1200;
+      vA=cA; vM=cM;
+      toast('✓ 1 200 € versés sur le Livret A');
+    } else {
+      var ix2=DM[key2].findIndex(function(d){ return d._calId===id; });
+      if(ix2!==-1){ DM[key2].splice(ix2,1); if(!DM[key2].length) delete DM[key2]; }
+      D.livretA=Math.max(0,(D.livretA||0)-1200);
+      toast('Versement annulé');
+    }
+    sauver(); rCal(); rEpargne(); return;
+  }
   if(evt&&!evt.projet){
     // Toujours enregistrer dans le mois du CALENDRIER (cA,cM)
     var key=mk(cA,cM); if(!DM[key])DM[key]=[];
@@ -748,7 +782,7 @@ function rCal(){
     var isT=isCur&&d===today.getDate();
     var allP=evJ.length>0&&evJ.every(function(e){ return PC[e.id]; });
     var cls='cal-day'+(isT?' td':'')+(allP?' py':'');
-    var dots=evJ.map(function(e){ return '<div class="dot'+(e.projet?' v':'')+'"></div>'; }).join('');
+    var dots=evJ.map(function(e){ return '<div class="dot'+(e.projet||e.epargne?' v':'')+'"></div>'; }).join('');
     h+='<div class="'+cls+'"><div class="cal-day-num">'+d+'</div>'+dots+(allP?'<div class="cal-ck">✓</div>':'')+'</div>';
   }
   gEl.innerHTML=h;
@@ -766,7 +800,7 @@ function rCal(){
       eh+='<div class="evt" style="'+(done?'opacity:.6':'')+'"><div>';
       eh+='<div class="evt-nom" style="'+(done?'text-decoration:line-through;color:var(--grisc)':'')+'">'+e.nom+(done?' <span style="color:var(--vert)">✓</span>':'')+'</div>';
       eh+='<div class="evt-date">Le '+e.jour+' '+MF[cM]+' '+cA+'</div></div>';
-      eh+='<div style="display:flex;align-items:center;"><div class="evt-mnt">'+e.montant.toLocaleString('fr-FR')+' €</div>';
+      eh+='<div style="display:flex;align-items:center;'+(e.epargne?'color:var(--vert);':'')+'"><div class="evt-mnt">'+e.montant.toLocaleString('fr-FR')+' €</div>';
       if(!e.projet) eh+='<button class="cb '+(done?'ok':'')+'" onclick="togglePay(\''+ e.id +'\')">'+( done?'✓':'○')+'</button>';
       eh+='</div></div>';
     });
@@ -971,7 +1005,7 @@ function verifierAlertes(){
   var now=new Date(), j=now.getDate(), m2=now.getMonth(), a2=now.getFullYear(), n=a2*12+m2;
   var al=[];
   if(n>=2026*12+4 &&n<=2026*12+9 &&j>=20) al.push({t:'Trésor Public',msg:'2 500 € avant le 25.',u:j>=24});
-  if(n>=2026*12+7 &&n<=2028*12+0 &&j>=20) al.push({t:'Ma Sauveuse',          msg:'2 900 € avant le 25.',u:j>=24});
+  if(n>=2026*12+7 &&n<=2027*12+8 &&j>=20) al.push({t:'Ma Sauveuse',          msg:'2 900 € avant le 25.',u:j>=24});
   if(n>=2027*12+0 &&n<=2028*12+4 &&j<=2)  al.push({t:'Ma Maison',                   msg: n<=2027*12+8 ? '2 000 € le 1er.' : n<=2027*12+11 ? '4 900 € le 1er.' : '887 € — dernier versement !',u:true});
   if(n>=2026*12+10&&n<=2027*12+3 &&j<=10) al.push({t:'Trésor Public Cayenne',  msg:'2 000 € avant le 10.',u:j>=9});
   if(!al.length)return;

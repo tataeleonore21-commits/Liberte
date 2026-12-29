@@ -218,6 +218,7 @@ nav{background:var(--card);border-bottom:1px solid var(--ord);position:sticky;to
 
   <div class="card"><div class="card-title">Phase active</div><div id="d-phase"></div></div>
 
+  <div id="bk-alert" style="display:none;background:#2A1A0A;border:1px solid var(--or);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:.88em;color:var(--or);line-height:1.5;"></div>
   <div class="card">
     <div class="card-title">Sauvegarde</div>
     <div style="display:flex;gap:10px;margin-top:4px;">
@@ -341,6 +342,17 @@ nav{background:var(--card);border-bottom:1px solid var(--ord);position:sticky;to
     <button class="btn" style="margin-top:14px;max-width:280px;" onclick="editLivret()">Mettre à jour le solde</button>
   </div>
 
+  <!-- Versement mensuel 1 200 € -->
+  <div class="card">
+    <div class="card-title">Épargne du mois · 1 200 €</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <button class="cb" onclick="epMois(-1)">‹</button>
+      <div style="text-align:center;"><div id="ep-m-tit" style="font-size:1.05em;color:var(--blanc);"></div><div id="ep-m-sub" style="font-size:.8em;color:var(--grisc);margin-top:3px;"></div></div>
+      <button class="cb" onclick="epMois(1)">›</button>
+    </div>
+    <button class="btn v" id="ep-m-btn" style="margin-top:14px;" onclick="epCocher()">○ Cocher le versement de 1 200 €</button>
+  </div>
+
   <!-- Ajouter un versement -->
   <div class="card">
     <div class="card-title">Nouveau versement</div>
@@ -376,7 +388,7 @@ nav{background:var(--card);border-bottom:1px solid var(--ord);position:sticky;to
   <div class="patrimo-grid">
     <div class="patrimo"><div class="patrimo-val" style="color:var(--vert)" id="ap-epargne">—</div><div class="patrimo-lbl">Épargne projetée juin 2028</div></div>
     <div class="patrimo"><div class="patrimo-val" style="color:var(--or)" id="ap-libre">7 065 €</div><div class="patrimo-lbl">Revenus libres / mois</div></div>
-    <div class="patrimo"><div class="patrimo-val" style="color:var(--bleu)" id="ap-patrimoine">~450 000 €</div><div class="patrimo-lbl">Patrimoine net estimé</div></div>
+    <div class="patrimo"><div class="patrimo-val" style="color:var(--bleu)" id="ap-patrimoine">~450 000 €</div><div class="patrimo-lbl">Dettes remboursées</div></div>
     <div class="patrimo"><div class="patrimo-val" style="color:var(--or)" id="ap-jours">—</div><div class="patrimo-lbl">Jours jusqu'à la liberté</div></div>
   </div>
 
@@ -570,36 +582,59 @@ function ajouterDep(){
   sauver();
 }
 
+function annulerLien(key,d){
+  // annule l'effet d'une ligne liée au calendrier (dette ou épargne)
+  if(!d._calId) return;
+  PC[d._calId]=false;
+  var ym=key.split('-'), y=parseInt(ym[0],10), m=parseInt(ym[1],10)-1;
+  var evt=getEch(y,m).find(function(e){ return e.id===d._calId; });
+  if(evt&&evt.epargne){
+    D.epargne=Math.max(0,(D.epargne||0)-d.mnt);
+    if(D.epargneHistorique){
+      var h=D.epargneHistorique.findIndex(function(v){ return v._calId===d._calId; });
+      if(h!==-1) D.epargneHistorique.splice(h,1);
+    }
+  } else if(evt&&!evt.projet){
+    var dt=D.dettes.find(function(x){ return x.id===evt.did; });
+    if(dt) dt.reste=Math.min(dt.init||0,(dt.reste||0)+d.mnt);
+  }
+}
+
 function suppDep(key,i){
   var dep=DM[key]; if(!dep)return;
-  var d=dep[i];
-  if(d._calId){
-    PC[d._calId]=false;
-    var evts=getEch(cA,cM);
-    var evt=evts.find(function(e){ return e.id===d._calId; });
-    if(evt&&evt.epargne){
-    var key2=mk(cA,cM); if(!DM[key2])DM[key2]=[];
-    if(!was){
-      if(DM[key2].findIndex(function(d){ return d._calId===id; })===-1)
-        DM[key2].push({desc:'Versement Livret A',mnt:1200,cat:'Épargne',date:'28/'+(cM+1)+'/'+cA,_calId:id});
-      D.livretA=(D.livretA||0)+1200;
-      vA=cA; vM=cM;
-      toast('✓ 1 200 € versés sur le Livret A');
-    } else {
-      var ix2=DM[key2].findIndex(function(d){ return d._calId===id; });
-      if(ix2!==-1){ DM[key2].splice(ix2,1); if(!DM[key2].length) delete DM[key2]; }
-      D.livretA=Math.max(0,(D.livretA||0)-1200);
-      toast('Versement annulé');
-    }
-    sauver(); rCal(); rEpargne(); return;
-  }
-  if(evt&&!evt.projet){
-      var dt=D.dettes.find(function(x){ return x.id===evt.did; });
-      if(dt) dt.reste=Math.min(dt.init||0,(dt.reste||0)+evt.montant);
-    }
-  }
+  var d=dep[i]; if(!d)return;
+  if(!confirm('Supprimer « '+d.desc+' » ?')) return;
+  annulerLien(key,d);
   dep.splice(i,1); if(!dep.length) delete DM[key];
-  sauver();
+  sauver(); rCal(); rEpargne();
+}
+
+function editDep(key,i){
+  var dep=DM[key]; if(!dep)return;
+  var d=dep[i]; if(!d)return;
+  var isR=!!d.revenu;
+  var cur=Math.abs(d.mnt);
+  var rep=prompt('Nouveau montant (€) pour « '+d.desc+' » :',cur);
+  if(rep===null) return;
+  var n=parseFloat(String(rep).replace(',','.'));
+  if(isNaN(n)||n<=0){ alert('Montant invalide.'); return; }
+  var delta=n-cur;
+  if(d._calId){
+    var ym=key.split('-'), y=parseInt(ym[0],10), m=parseInt(ym[1],10)-1;
+    var evt=getEch(y,m).find(function(e){ return e.id===d._calId; });
+    if(evt&&evt.epargne){
+      D.epargne=Math.max(0,(D.epargne||0)+delta);
+      (D.epargneHistorique||[]).forEach(function(v){ if(v._calId===d._calId) v.mnt=n; });
+    } else if(evt){
+      var dt=D.dettes.find(function(x){ return x.id===evt.did; });
+      if(dt) dt.reste=Math.max(0,Math.min(dt.init||0,(dt.reste||0)-delta));
+    }
+  } else {
+    var nd=prompt('Description :',d.desc);
+    if(nd!==null&&nd.trim()) d.desc=nd.trim();
+  }
+  d.mnt=isR?-n:n;
+  sauver(); rCal(); rEpargne();
 }
 
 function resetMois(){
@@ -624,7 +659,8 @@ function rDep(){
       h+='<div style="color:var(--gris);font-size:.78em;margin-top:3px;">'+d.cat+' · '+d.date+'</div></div>';
       h+='<div style="display:flex;align-items:center;gap:12px;">';
       h+='<span style="font-size:1.15em;color:'+(isR?'var(--vert)':'var(--blanc)')+'">'+( isR?'+ '+Math.abs(d.mnt).toFixed(2):'− '+d.mnt.toFixed(2))+' €</span>';
-      h+='<button class="dd" onclick="suppDep(\''+key+'\','+i+')">✕</button></div></div>';
+      h+='<button class="dd" onclick="editDep(\''+key+'\','+i+')" title="Modifier">✎</button>';
+      h+='<button class="dd" onclick="suppDep(\''+key+'\','+i+')" title="Supprimer">✕</button></div></div>';
     });
     e.innerHTML=h;
   }
@@ -710,9 +746,9 @@ function getEch(annee,mois){
   var ev=[], n=annee*12+mois;
   if(n>=2026*12+4 &&n<=2026*12+9)  ev.push({nom:'Trésor Public',montant:2500,jour:25,id:'ms'+n,did:'marseille'});
   if(n>=2026*12+7 &&n<=2027*12+8)  ev.push({nom:'Ma Sauveuse',          montant:2900,jour:25,id:'jm'+n,did:'jm'});
-  if(n>=2027*12+0 &&n<=2027*12+8)  ev.push({nom:'Ma Maison',                   montant:2000,jour:1, id:'bp'+n,did:'bnp'});
-  if(n>=2027*12+9 &&n<=2027*12+11) ev.push({nom:'Ma Maison',                   montant:4900,jour:1, id:'bp'+n,did:'bnp'});
-  if(n===2028*12+0)                 ev.push({nom:'Ma Maison — Solde',           montant:887, jour:1, id:'bp'+n,did:'bnp'});
+  if(n>=2027*12+0 &&n<=2027*12+8)  ev.push({nom:'Ma Maison',                   montant:2000,jour:5, id:'bp'+n,did:'bnp'});
+  if(n>=2027*12+9 &&n<=2027*12+11) ev.push({nom:'Ma Maison',                   montant:4900,jour:5, id:'bp'+n,did:'bnp'});
+  if(n===2028*12+0)                 ev.push({nom:'Ma Maison — Solde',           montant:887, jour:5, id:'bp'+n,did:'bnp'});
   if(n>=2028*12+0 &&n<=2028*12+5)  ev.push({nom:'Trésor Public Cayenne',  montant:2000,jour:10,id:'cy'+n,did:'cayenne'});
   if(annee===2028&&mois===1)        ev.push({nom:'Sofinco — Solde', montant:2000,jour:15,id:'sf'+n,did:'sofinco'});
   if(n>=2028*12+2 &&n<=2028*12+3)  ev.push({nom:"Caisse d'Épargne",montant:2500,jour:10,id:'ce'+n,did:'ce'});
@@ -722,47 +758,53 @@ function getEch(annee,mois){
   return ev;
 }
 
-function togglePay(id){
-  var was=!!PC[id]; PC[id]=!was;
+function payAutre(id){
+  var evt=getEch(cA,cM).find(function(e){ return e.id===id; }); if(!evt)return;
+  var rep=prompt('Montant payé pour '+evt.nom+' (€) :',evt.montant);
+  if(rep===null)return;
+  var n=parseFloat(String(rep).replace(',','.'));
+  if(isNaN(n)||n<=0)return;
+  togglePay(id,n);
+}
+function togglePay(id,amt){
+  var was=!!PC[id];
   var evts=getEch(cA,cM);
   var evt=evts.find(function(e){ return e.id===id; });
-  if(evt&&evt.epargne){
-    var key2=mk(cA,cM); if(!DM[key2])DM[key2]=[];
+  if(!evt) return;
+  var key=mk(cA,cM); if(!DM[key])DM[key]=[];
+  if(evt.epargne){
     if(!was){
-      if(DM[key2].findIndex(function(d){ return d._calId===id; })===-1)
-        DM[key2].push({desc:'Versement Livret A',mnt:1200,cat:'Épargne',date:'28/'+(cM+1)+'/'+cA,_calId:id});
-      D.livretA=(D.livretA||0)+1200;
-      vA=cA; vM=cM;
-      toast('✓ 1 200 € versés sur le Livret A');
+      PC[id]=true;
+      if(DM[key].findIndex(function(d){ return d._calId===id; })===-1)
+        DM[key].push({desc:'Versement Livret A',mnt:evt.montant,cat:'Épargne',date:evt.jour+'/'+(cM+1)+'/'+cA,_calId:id});
+      if(!D.epargneHistorique) D.epargneHistorique=[];
+      D.epargneHistorique.push({mnt:evt.montant,note:'Épargne '+MF[cM]+' '+cA,date:evt.jour+'/'+(cM+1)+'/'+cA,_calId:id});
+      D.epargne=(D.epargne||0)+evt.montant;
+      toast('✓ '+evt.montant.toLocaleString('fr-FR')+' € versés sur le Livret A');
     } else {
-      var ix2=DM[key2].findIndex(function(d){ return d._calId===id; });
-      if(ix2!==-1){ DM[key2].splice(ix2,1); if(!DM[key2].length) delete DM[key2]; }
-      D.livretA=Math.max(0,(D.livretA||0)-1200);
+      var ix=DM[key].findIndex(function(d){ return d._calId===id; });
+      if(ix!==-1){ annulerLien(key,DM[key][ix]); DM[key].splice(ix,1); if(!DM[key].length) delete DM[key]; }
+      else { PC[id]=false; }
       toast('Versement annulé');
     }
     sauver(); rCal(); rEpargne(); return;
   }
-  if(evt&&!evt.projet){
-    // Toujours enregistrer dans le mois du CALENDRIER (cA,cM)
-    var key=mk(cA,cM); if(!DM[key])DM[key]=[];
-    if(!was){
-      if(DM[key].findIndex(function(d){ return d._calId===id; })===-1)
-        var montantPaye = evt.montant;
-        var rep = prompt('Montant payé pour ' + evt.nom + ' (€) :', evt.montant);
-        if(rep !== null && parseFloat(rep) > 0) montantPaye = parseFloat(rep);
-        var extra = montantPaye > evt.montant ? ' (+' + (montantPaye - evt.montant).toLocaleString('fr-FR') + ' €)' : '';
-        DM[key].push({desc:evt.nom+extra, mnt:montantPaye, cat:'Remboursement dette', date:evt.jour+'/'+(cM+1)+'/'+cA, _calId:id});
-        var dt=D.dettes.find(function(d){ return d.id===evt.did; });
-        if(dt) dt.reste=Math.max(0,(dt.reste||0)-montantPaye);
-        vA=cA; vM=cM;
-        toast('✓ '+montantPaye.toLocaleString('fr-FR')+' € déduits');
-    } else {
-      var idx2=DM[key].findIndex(function(d){ return d._calId===id; });
-      if(idx2!==-1){ DM[key].splice(idx2,1); if(!DM[key].length) delete DM[key]; }
-      var dt2=D.dettes.find(function(d){ return d.id===evt.did; });
-      if(dt2) dt2.reste=Math.min(dt2.init||0,(dt2.reste||0)+evt.montant);
-      toast('Paiement annulé');
-    }
+  if(evt.projet) return;
+  if(!was){
+    var montantPaye=(typeof amt==='number'&&amt>0)?amt:evt.montant;
+    PC[id]=true;
+    var extra=montantPaye!==evt.montant?(montantPaye>evt.montant?' (+':' (−')+Math.abs(montantPaye-evt.montant).toLocaleString('fr-FR')+' €)':'';
+    if(DM[key].findIndex(function(d){ return d._calId===id; })===-1)
+      DM[key].push({desc:evt.nom+extra,mnt:montantPaye,cat:'Remboursement dette',date:evt.jour+'/'+(cM+1)+'/'+cA,_calId:id});
+    var dt=D.dettes.find(function(d){ return d.id===evt.did; });
+    if(dt) dt.reste=Math.max(0,(dt.reste||0)-montantPaye);
+    vA=cA; vM=cM;
+    toast('✓ '+montantPaye.toLocaleString('fr-FR')+' € déduits');
+  } else {
+    var idx=DM[key].findIndex(function(d){ return d._calId===id; });
+    if(idx!==-1){ annulerLien(key,DM[key][idx]); DM[key].splice(idx,1); if(!DM[key].length) delete DM[key]; }
+    else { PC[id]=false; }
+    toast('Paiement annulé');
   }
   sauver(); rCal();
 }
@@ -801,6 +843,7 @@ function rCal(){
       eh+='<div class="evt-nom" style="'+(done?'text-decoration:line-through;color:var(--grisc)':'')+'">'+e.nom+(done?' <span style="color:var(--vert)">✓</span>':'')+'</div>';
       eh+='<div class="evt-date">Le '+e.jour+' '+MF[cM]+' '+cA+'</div></div>';
       eh+='<div style="display:flex;align-items:center;'+(e.epargne?'color:var(--vert);':'')+'"><div class="evt-mnt">'+e.montant.toLocaleString('fr-FR')+' €</div>';
+      if(!e.projet&&!e.epargne&&!done) eh+='<button class="cb" style="margin-right:6px;" title="Autre montant" onclick="payAutre(\''+ e.id +'\')">✎</button>';
       if(!e.projet) eh+='<button class="cb '+(done?'ok':'')+'" onclick="togglePay(\''+ e.id +'\')">'+( done?'✓':'○')+'</button>';
       eh+='</div></div>';
     });
@@ -873,12 +916,32 @@ function suppEpargne(idx){
   var v = D.epargneHistorique[idx]; if(!v) return;
   if(confirm('Supprimer ce versement de '+v.mnt.toLocaleString('fr-FR')+' € ?')){
     D.epargne = Math.max(0,(D.epargne||0)-v.mnt);
+    if(v._calId){
+      PC[v._calId]=false;
+      Object.keys(DM).forEach(function(k){
+        DM[k]=DM[k].filter(function(d){ return d._calId!==v._calId; });
+        if(!DM[k].length) delete DM[k];
+      });
+    }
     D.epargneHistorique.splice(idx,1);
-    sauver();
+    sauver(); rCal();
   }
 }
 
+var epA=new Date().getFullYear(), epM=new Date().getMonth();
+function epMois(s){ epM+=s; if(epM<0){epM=11;epA--;} if(epM>11){epM=0;epA++;} rEpargne(); }
+function epCocher(){
+  var sA=cA,sM=cM; cA=epA; cM=epM;
+  togglePay('ep'+(epA*12+epM));
+  cA=sA; cM=sM; rCal(); rEpargne();
+}
 function rEpargne(){
+  var tEl2=el('ep-m-tit'); if(tEl2){
+    var id='ep'+(epA*12+epM), ok=!!PC[id];
+    tEl2.textContent=MF[epM]+' '+epA;
+    var s2=el('ep-m-sub'); if(s2) s2.textContent=ok?'Versement enregistré ✓':'Pas encore versé';
+    var b2=el('ep-m-btn'); if(b2) b2.textContent=ok?'✓ Versé · cliquer pour annuler':'○ Cocher le versement de 1 200 €';
+  }
   var lEl = el('ep-livret');
   if(lEl) lEl.textContent = fmt(D.epargne||0);
   var oEl = el('ep-objectifs');
@@ -918,7 +981,15 @@ function rEpargne(){
   }
 }
 
+function majBackup(){
+  var b=el('bk-alert'); if(!b)return;
+  var j=D.lastExport?Math.floor((Date.now()-D.lastExport)/86400000):null;
+  if(j===null) b.textContent='Tu n\'as encore jamais sauvegardé tes données. Appuie sur « Exporter » ci-dessous et garde le fichier.';
+  else if(j>=14) b.textContent='Dernière sauvegarde il y a '+j+' jours. Pense à appuyer sur « Exporter ».';
+  b.style.display=(j===null||j>=14)?'block':'none';
+}
 function updateAll(){
+  majBackup();
   var rev=rn(), tot=tr();
   var deps=DM[mk(vA,vM)]||[];
   var totD=deps.reduce(function(s,d){ return s+(d.revenu?0:d.mnt); },0);
@@ -981,7 +1052,9 @@ function exportData(){
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');
   a.href=url; a.download='mlf-'+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.json';
-  a.click(); URL.revokeObjectURL(url); toast('Exporté !');
+  a.click(); URL.revokeObjectURL(url);
+  D.lastExport=Date.now(); try{ localStorage.setItem('mlf10',JSON.stringify(D)); }catch(e){}
+  toast('Exporté !'); updateAll();
 }
 function importData(input){
   var file=input.files[0]; if(!file)return;
